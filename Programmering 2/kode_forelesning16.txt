@@ -1,0 +1,54 @@
+// ConsoleApplication77.cpp : This file contains the 'main' function. Program execution begins and ends there.
+//
+
+#include <iostream>
+
+class Trouble {
+private:
+    std::string message;
+public:
+    Trouble(std::string s = "Something went wrong") :
+        message{ s } {}
+    std::string what() const { return message; }
+};
+
+class NegativeTrouble : public Trouble {
+public:
+    NegativeTrouble(std::string s = "Something negative") :
+        Trouble{ s } {}
+};
+
+int main()
+{
+    int test;
+    std::cout << "Enter a non-negative number smaller than 6 ";
+    std::cin >> test;
+    try {
+        if (test > 5) {
+            throw Trouble{ "number is greater than 5" };
+        }
+        if (test < 0) {
+            throw NegativeTrouble();
+        }
+        else {
+            std::cout << "test is " << test << std::endl;
+        }
+    }
+    catch (const char* message) {
+        std::cout << message << std::endl;
+    }
+    /*
+    catch (const NegativeTrouble& nt) {
+        std::cout << "NegativeTrouble: " << nt.what()
+            << std::endl;
+    }
+    catch (const Trouble& t) {
+        std::cout << "Trouble: " << t.what() << std::endl;
+    }
+    */
+    catch (...) {
+        std::cout << "Unknown exception" << std::endl;
+    }
+
+    std::cout << "end of program" << std::endl;
+}

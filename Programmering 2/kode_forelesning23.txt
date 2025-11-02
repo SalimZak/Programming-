@@ -1,0 +1,69 @@
+// PB1090_Streams.cpp : This file contains the 'main' function. Program execution begins and ends there.
+//
+
+#include <iostream>
+#include <ios>
+#include <limits>
+#include <fstream>
+#include <string>
+
+int main()
+{
+    /*
+    int i;
+    std::cout << "enter an integer ";
+    //std::cin >> i;
+    //if (std::cin.good()) {
+    //if (std::cin) {
+    if(std::cin >> i){
+          std::cout << "ok" << std::endl;
+    }
+    else {
+        std::cout << "not ok" << std::endl;
+        std::cin.clear();
+        std::cin.ignore(std::numeric_limits<
+            std::streamsize>::max(), '\n');
+        i = 99;
+    }
+
+    std::cin.ignore(std::numeric_limits<
+        std::streamsize>::max(), '\n');
+
+    double d;
+    std::cout << "enter a double ";
+    std::cin >> d;
+    std::cin.ignore(std::numeric_limits<
+        std::streamsize>::max(), '\n');
+
+    std::string s;
+    std::cout << "enter a string ";
+    std::cin >> s;
+    std::cin.ignore(std::numeric_limits<
+        std::streamsize>::max(), '\n');
+
+    std::cout << "you entered " << i << " " << d
+        << " " << s << std::endl;
+
+    */
+
+    //std::ofstream my_file;
+    //my_file.open("names.txt", std::ios::app);
+    std::ofstream my_file("names.txt", std::ios::app);
+    my_file << "Truls Trulsen\n";
+    my_file << "Trine Trinesen\n";
+    my_file << "Geir  Geirsen\n";
+    my_file.close();
+
+    std::ifstream my_infile("names.txt");
+    if (!my_infile.good()) {
+        std::cout << "Could not open file\n";
+    }
+    else {
+        std::string name;
+        while (std::getline(my_infile, name).good()) {
+        //while((my_infile >> name).good()){
+            std::cout << name << std::endl;
+        }
+    }
+    my_infile.close();
+}

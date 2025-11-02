@@ -1,0 +1,111 @@
+//Cube.h
+#pragma once
+#include <iostream>
+class Cube
+{
+public:
+	explicit Cube(double side);
+	double volume();
+	bool hasLargerVolumeThan(Cube other_cube);
+private:
+	double m_side;
+};
+
+//Cube.cpp
+#include "Cube.h"
+
+Cube::Cube(double side)
+	:m_side{side}
+{
+	std::cout << "Cube constructor called" << std::endl;
+}
+
+double Cube::volume()
+{
+	return m_side * m_side * m_side;
+}
+
+bool Cube::hasLargerVolumeThan(Cube other_cube)
+{
+	return volume() > other_cube.volume();
+}
+
+//Box.h
+#pragma once
+#include <iostream>
+class Box {
+public:
+    //Box() {}
+    //Box() = default;
+    explicit Box(double length = 1.0, double width = 1.0, 
+        double height = 1.0);
+    double volume();
+private:
+    double m_length;
+    double m_width;
+    double m_height;
+};
+
+//Box.cpp
+#include "Box.h"
+
+
+Box::Box(double length, double width, double height)
+    :m_length{length}, m_width{width}, m_height{height}
+{
+    std::cout << "Box constructor called" << std::endl;
+    //m_length = length;
+    //m_width = width;
+    //m_height = height;
+}
+
+
+double Box::volume() {
+    return m_length * m_width * m_height;
+}
+
+//main fila
+// PB1090 forelesning klasser V24.cpp : This file contains the 'main' function. Program execution begins and ends there.
+//
+
+#include <iostream>
+#include "Box.h"
+#include "Cube.h"
+
+int main()
+{
+    Box myBox;
+    Box* p_box = new Box;
+    std::cout << "Volume of myBox is: " << myBox.volume()
+        << std::endl;
+    std::cout << "Volume of p_box is: " << (*p_box).volume()
+        << std::endl;
+    std::cout << "Volume og p_box is " << p_box->volume()
+        << std::endl;
+
+    Box newBox(1.0, 2.0, 3.0);
+    std::cout << "Volume of newBox is: " << newBox.volume()
+        << std::endl;
+
+    Cube cube1(7.0);
+    Cube cube2(3.0);
+    std::cout << "Volume of cube1: " << cube1.volume()
+        << std::endl;
+    std::cout << "Volume of cube2: " << cube2.volume()
+        << std::endl;
+    if (cube1.hasLargerVolumeThan(cube2) == true) {
+        std::cout << "cube1 has larger volume than cube2"
+            << std::endl;
+    }
+    else {
+        std::cout << "cube2 has larger or equal volume than cube1"
+            << std::endl;
+    }
+
+    if (cube1.hasLargerVolumeThan(Cube(50)) == true) {
+        std::cout << "volume of cube 1 > 50" << std::endl;
+    }
+    else {
+        std::cout << "volume of cube 1 <= 50" << std::endl;
+    }
+}

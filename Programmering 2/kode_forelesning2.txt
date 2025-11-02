@@ -1,0 +1,42 @@
+#include <iostream>
+#include <bitset>
+
+int main()
+{
+    //Lagrer informasjon om fonten som en unsigned short
+    unsigned short font{ 0b00000110'0'10'01100 };
+    //Dette er kun for å få skrevet ut på binærform
+    std::bitset<16> font_bin(font);
+    std::cout << font_bin << std::endl;
+
+    //bruker en maske for å maskere bort alle bittene som ikke har med størrelse å gjøre
+    unsigned short size_mask{ 0b00000000'0'00'11111 };
+    //ander med masken for å finne størrelsen
+    auto size{ static_cast<unsigned short> (font & size_mask) };
+    std::bitset<16> size_bin(size);
+    std::cout << size_bin << std::endl;
+
+
+    unsigned short style_mask{ 0b11111111'0'00'00000 };
+    //her må vi ande med masken og flytte style-komponenten til høyre med bistshift operatoren
+    auto style{ static_cast<unsigned short>(font & style_mask) >> 8 };
+    std::bitset<16> style_bin(style);
+    std::cout << style_bin << std::endl;
+
+    unsigned short bold_mask{ 0b00000000'0'01'00000 };
+    //om vi vil sette bold bitet til true kan vi ore fonten med boldmasken
+    //font = font | bold_mask;
+    font |= bold_mask;
+    std::bitset<16> font_bin2(font);
+    std::cout << font_bin2 << std::endl;
+
+    //om vi vil sette bold bitet til false kan vi ande med negasjonen til boldmasken
+    font &= ~bold_mask;
+    std::bitset<16> font_bin3(font);
+    std::cout << font_bin3 << std::endl;
+
+    //om vi vil flippe bold bitet kan vi xore med boldmasken
+    font ^= bold_mask;
+    std::bitset<16> font_bin4(font);
+    std::cout << font_bin4 << std::endl;
+}

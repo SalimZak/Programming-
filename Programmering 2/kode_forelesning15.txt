@@ -1,0 +1,432 @@
+//Cube.h
+#pragma once
+#include <iostream>
+class Cube
+{
+public:
+	explicit Cube(double side);
+	double volume();
+	bool hasLargerVolumeThan(Cube other_cube);
+private:
+	double m_side;
+};
+
+//Cube.cpp
+#include "Cube.h"
+
+Cube::Cube(double side)
+	:m_side{side}
+{
+	std::cout << "Cube constructor called" << std::endl;
+}
+
+double Cube::volume()
+{
+	return m_side * m_side * m_side;
+}
+
+bool Cube::hasLargerVolumeThan(Cube other_cube)
+{
+	return volume() > other_cube.volume();
+}
+
+//Box.h
+#pragma once
+#include <iostream>
+class Box {
+public:
+    friend double surfaceArea(const Box& b);
+    friend std::ostream& operator<<(std::ostream& ost, const Box& aBox);
+    //Box() {}
+    Box() = default;
+    explicit Box(double length, double width, 
+        double height);
+    explicit Box(double side);
+    Box(const Box& b);
+    //Box(const Box& b) = delete;
+    ~Box();
+
+    virtual double volume() const;
+    double get_length() const { return m_length; }
+    double get_width() const { return m_width; }
+    double get_height()const{ return m_height; }
+    size_t get_object_count() const { return s_object_count; }
+    Box* set_length(double length);
+    Box* set_width(double width);
+    Box* set_height(double height);
+    void showVolume() const;
+
+    bool operator<(const Box& aBox)const;
+    bool operator<(double d)const;
+    bool operator==(const Box& aBox)const;
+    //bool operator==(const Box& aBox) const = default;
+    Box operator+(const Box& aBox)const;
+    Box& operator++();
+    const Box operator++(int);
+private:
+    double m_length=1;
+    double m_width=1;
+    double m_height=1;
+    static inline size_t s_object_count{ 0 };
+};
+
+bool operator<(double d, const Box& aBox);
+std::ostream& operator<<(std::ostream& ost, const Box& aBox);
+
+
+//Box.cpp
+#include "Box.h"
+
+
+Box::Box(double length, double width, double height)
+    :m_length{length}, m_width{width}, m_height{height}
+{
+    std::cout << "Box constructor called" << std::endl;
+    s_object_count++;
+    //m_length = length;
+    //m_width = width;
+    //m_height = height;
+}
+Box::Box(double side)
+    //:m_length{side}, m_width{side}, m_height{side}
+    :Box{ side, side, side }
+{
+    std::cout << "Box constructor 2 called" << std::endl;
+}
+Box::Box(const Box& b): m_length{ b.m_length }, m_width{ b.m_width },
+m_height{ b.m_height } {
+    std::cout << "Box copy-constructor called" << std::endl;
+    s_object_count++;
+}
+
+Box::~Box()
+{
+    s_object_count--;
+    std::cout << "Box destructor called" << std::endl;
+}
+
+double Box::volume() const{
+    return m_length * m_width * m_height;
+}
+
+Box* Box::set_length(double length)
+{
+    if (length > 0) {
+        m_length = length;
+    }
+    return this;
+}
+
+Box* Box::set_width(double width)
+{
+    if (width > 0) {
+        m_width = width;
+    }
+    return this;
+}
+
+Box* Box::set_height(double height)
+{
+    if (height > 0) {
+        m_height = height;
+    }
+    return this;
+}
+
+void Box::showVolume() const
+{
+    std::cout << "Usable volume is " << volume() << std::endl;
+}
+
+bool Box::operator<(const Box& aBox) const
+{
+    return volume() < aBox.volume();
+}
+
+bool Box::operator<(double d) const
+{
+    return volume() < d;
+}
+
+bool Box::operator==(const Box& aBox) const
+{
+    return m_length == aBox.m_length &&
+        m_width == aBox.m_width &&
+        m_height == aBox.m_height;
+}
+
+Box Box::operator+(const Box& aBox) const
+{
+    double length = std::max(m_length, aBox.m_length);
+    double width = std::max(m_width, aBox.m_width);
+    double height = m_height + aBox.m_height;
+    return Box{ length, width, height };
+}
+
+Box& Box::operator++()
+{
+    ++m_length;
+    ++m_width;
+    ++m_height;
+    return *this;
+}
+
+const Box Box::operator++(int)
+{
+    auto copy(*this);
+    ++(*this);
+    return copy;
+}
+
+bool operator<(double d, const Box& aBox) {
+    return d < aBox.volume();
+}
+
+std::ostream& operator<<(std::ostream& ost, const Box& aBox)
+{
+    return ost << "length: " << aBox.m_length <<
+        " width: " << aBox.m_width <<
+        " height: " << aBox.m_height <<
+        " volume: " << aBox.volume();
+}
+
+//Carton.h
+
+#pragma once
+#include "Box.h"
+class Carton : public Box
+{
+public:
+	Carton(std::string material);
+	Carton(double l, double w, double h, std::string m);
+	Carton(const Carton& c);
+	std::string get_material() { return m_material; }
+	/*
+	double cartonVolume() {
+		return m_length * m_width * m_height;
+	}
+	*/
+private:
+	std::string m_material;
+};
+
+
+
+//Carton.cpp
+#include "Carton.h"
+
+Carton::Carton(std::string material)
+	:m_material{material}
+{
+}
+
+Carton::Carton(double l, double w, double h, std::string m)
+	: Box{l,w,h}, m_material{m}
+{
+	std::cout << "Carton constructor called" << std::endl;
+}
+
+Carton::Carton(const Carton& c)
+	:Box{c}, m_material{c.m_material}
+{
+	std::cout << "Carton copy constructor called\n";
+}
+
+//ThoughPack.h
+#pragma once
+#include "Box.h"
+class ThoughPack :
+    public Box
+{
+public:
+    using Box::Box;
+    double volume() const override;
+};
+
+
+
+//ThoughPack.cpp
+#include "ThoughPack.h"
+
+double ThoughPack::volume() const
+{
+    return (0.85 *get_length()) * (0.85*get_width()) 
+        * (0.85*get_height());
+}
+
+//main fila
+// PB1090 forelesning klasser V24.cpp : This file contains the 'main' function. Program execution begins and ends there.
+//
+// PB1090 forelesning klasser V24.cpp : This file contains the 'main' function. Program execution begins and ends there.
+//
+
+#include <iostream>
+#include <vector>
+#include <typeinfo>
+#include "Box.h"
+#include "Cube.h"
+#include "Carton.h"
+#include "ThoughPack.h"
+
+
+
+double surfaceArea(const Box& b) {
+    return 2.0 * (b.m_length * b.m_width +
+        b.m_length * b.m_height +
+        b.m_width * b.m_height);
+}
+
+int main()
+{
+    /*
+    Box myBox;
+    Box* p_box = new Box;
+    std::cout << "Volume of myBox is: " << myBox.volume()
+        << std::endl;
+    std::cout << "Volume of p_box is: " << (*p_box).volume()
+        << std::endl;
+    std::cout << "Volume og p_box is " << p_box->volume()
+        << std::endl;
+
+    Box newBox(1.0, 2.0, 3.0);
+    std::cout << "Volume of newBox is: " << newBox.volume()
+        << std::endl;
+
+    Cube cube1(7.0);
+    Cube cube2(3.0);
+    std::cout << "Volume of cube1: " << cube1.volume()
+        << std::endl;
+    std::cout << "Volume of cube2: " << cube2.volume()
+        << std::endl;
+    if (cube1.hasLargerVolumeThan(cube2) == true) {
+        std::cout << "cube1 has larger volume than cube2"
+            << std::endl;
+    }
+    else {
+        std::cout << "cube2 has larger or equal volume than cube1"
+            << std::endl;
+    }
+
+    if (cube1.hasLargerVolumeThan(Cube(50)) == true) {
+        std::cout << "volume of cube 1 > 50" << std::endl;
+    }
+    else {
+        std::cout << "volume of cube 1 <= 50" << std::endl;
+    }
+    
+    Box myBox(4);
+    std::cout << myBox.volume() << std::endl;
+
+    Box b2{ myBox };
+    std::cout << b2.volume() << std::endl;
+    //myBox.m_length = -12;
+    myBox.set_height(3.98);
+    myBox.set_length(9.6)->set_length(3.4)->set_height(0.1);
+    std::cout << myBox.get_height() << std::endl;
+
+    std::cout << "Vi har " << myBox.get_object_count() 
+        << " bokser" << std::endl;
+
+    const Box constBox(1.0, 4.0, 2.0);
+    //constBox.set_height(4.9);
+    std::cout << constBox.volume() << std::endl;
+
+    std::cout << surfaceArea(myBox) << std::endl;
+
+    Box* p_b = new Box(3.4);
+    delete p_b;
+    p_b = nullptr;
+    std::cout << "Vi har " << myBox.get_object_count()
+        << " bokser" << std::endl;
+
+    Box b1(2.9, 3.6, 4.0);
+    Box b2(1.2);
+    if (b2 < b1) {
+        std::cout << "b2 is smaller than b1" << std::endl;
+    }
+
+    if (b2.operator<(b1)) {
+        std::cout << "b2 is still smaller than b1" << std::endl;
+    }
+
+    if (b1 < 889.7) {
+        std::cout << "b1 is smaller than 889.7" << std::endl;
+    }
+
+    if (13.2 < b1) {
+        std::cout << "13.2 is smaller than b1" << std::endl;
+    }
+
+    int a{ 7 };
+    if (a < b1) {
+        std::cout << "7 is smaller than b1" << std::endl;
+    }
+
+    if (b1 == b1) {
+        std::cout << "b1 is equal to b1" << std::endl;
+    }
+
+    std::cout << b1 << std::endl;
+
+    Box b3 = b1 + b2;
+    std::cout << b3 << std::endl;
+
+    int b{ 1 };
+    std::cout << ++b1 << std::endl;
+    std::cout << b1 << std::endl;
+    
+
+    Carton c1{ "cardboard" };
+    std::cout << c1.volume() << std::endl;
+    c1.set_length(5.4);
+
+    Carton c2{ 2.1, 3.9, 4.7, "wood" };
+    std::cout << c2.volume() << std::endl;
+
+    Carton c3 = c2;
+    std::cout << c3.volume() << std::endl;
+    */
+
+    Box b(2.0, 2.0, 2.0);
+    ThoughPack tp(2.0, 2.0, 2.0);
+    std::cout << "volume of b " << b.volume() << std::endl;
+    std::cout << "volume og tp " << tp.volume() << std::endl;
+
+    b.showVolume();
+    tp.showVolume();
+
+    Box* p_box{ &tp };
+    std::cout << "volume of tp by box pointer " <<
+    p_box->volume() << std::endl;
+
+    ThoughPack* p_tp{ &tp };
+    std::cout << "volume of tp by tp pointer " <<
+    p_tp->volume() << std::endl;
+
+    std::vector<Box> boxes;
+    boxes.push_back(b);
+    boxes.push_back(tp);
+    boxes.push_back(Carton(3.0, 3.0, 3.0, "Cardboard"));
+
+    for (const auto& element : boxes) {
+        element.showVolume();
+    }
+
+    std::vector<std::unique_ptr<Box>> box_ptrs;
+    box_ptrs.push_back(std::make_unique<Box>(2.0, 2.0, 2.0));
+    box_ptrs.push_back(std::make_unique<ThoughPack>
+        (2.0, 2.0, 2.0));
+    box_ptrs.push_back(std::make_unique<Carton>
+        (2.0, 2.0, 2.0, "Plywood"));
+
+    for (const auto& element : box_ptrs) {
+        element->showVolume();
+        auto cart = dynamic_cast<Carton*>(element.get());
+        if (cart != nullptr) {
+            std::cout << cart->get_material() << std::endl;
+        }
+    }
+
+    std::cout << typeid(p_tp).name() << std::endl;
+    std::cout << typeid(*p_tp).name() << std::endl;
+}

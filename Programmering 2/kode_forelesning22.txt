@@ -1,0 +1,89 @@
+// pb1090_algoritmer.cpp : This file contains the 'main' function. Program execution begins and ends there.
+//
+
+#include <iostream>
+#include <vector>
+//#include <functional>
+#include <algorithm>
+
+template<typename Iterator, typename Comparison>
+Iterator fintOptimum(Iterator begin, Iterator end,
+	Comparison compare) {
+	if (begin == end) return end;
+
+	Iterator optimum = begin;
+	for (Iterator iter = begin + 1; iter != end; ++iter) {
+		if (compare(*iter, *optimum)) {
+			optimum = iter;
+		}
+	}
+	return optimum;
+}
+
+int main()
+{
+	std::vector<int> data{ 453,543,43,587, 42, 86, 567,33 };
+	
+	std::cout << "The largest element " <<
+		*std::max_element(data.begin(), data.end()) <<
+		std::endl;
+
+	std::cout << "The smallest element " <<
+		*std::min_element(data.begin(), data.end()) <<
+		std::endl;
+
+	//ikke gjør dette
+	std::cout << "Hva blir dette " <<
+		*std::max_element(data.begin(), data.begin(),
+			std::greater<>()) << std::endl;;
+
+	int number_to_search_for{ 300 };
+	auto nearer{
+		[number_to_search_for](int x, int y) {
+			return std::abs(x - number_to_search_for) <
+				std::abs(y - number_to_search_for);
+		}
+	};
+
+	std::cout << "The number nearest to " <<
+		number_to_search_for << " is " <<
+		*std::min_element(data.begin(), data.end(),
+			nearer) << std::endl;
+
+	std::cout << "The number furthest away from " <<
+		number_to_search_for << " is " <<
+		*std::max_element(data.begin(), data.end(),
+			nearer) << std::endl;
+	
+	auto [nearest, furthest] = std::minmax_element(
+		data.begin(), data.end(), nearer);
+
+	std::cout << *nearest << std::endl;
+
+	auto it = std::find(data.begin(), data.end(), 43);
+	if (it != data.end()) {
+		std::cout << "found a " << *it << std::endl;
+	}
+	else {
+		std::cout << "did not find a 43" << std::endl;
+	}
+
+	std::vector<int> odd_numbers(data.size());
+
+	auto end_odd_numbers = std::copy_if(data.begin(),
+		data.end(), odd_numbers.begin(), 
+		[](int n) {return n % 2 == 1; });
+
+	odd_numbers.erase(end_odd_numbers, odd_numbers.end());
+	for (auto element : odd_numbers) {
+		std::cout << element << " ";
+	}
+	std::cout << std::endl;
+
+	std::sort(data.begin(), data.end(), nearer);
+	for (auto element : data) {
+		std::cout << element << " ";
+	}
+	std::cout << std::endl;
+}
+

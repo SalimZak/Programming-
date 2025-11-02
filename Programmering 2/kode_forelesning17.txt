@@ -1,0 +1,131 @@
+// forelesning_first_class_functions.cpp : This file contains the 'main' function. Program execution begins and ends there.
+//
+
+#include <iostream>
+#include <functional>
+
+long findMaximum(const long* array, size_t size) {
+	long maximum = array[0];
+	for (size_t i{ 1 }; i < size; ++i) {
+		if (array[i] > maximum) {
+			maximum = array[i];
+		}
+	}
+	return maximum;
+}
+
+long findMinimum(const long* array, size_t size) {
+	long minimum = array[0];
+	for (size_t i{ 1 }; i < size; ++i) {
+		if (array[i] < minimum) {
+			minimum = array[i];
+		}
+	}
+	return minimum;
+}
+
+template <typename T>
+bool less(const T& left, const T& right) {
+	return left < right;
+}
+
+template <typename T>
+bool greater(const T& left, const T& right) {
+	return left > right;
+}
+
+bool longer(const std::string& left,
+	const std::string& right) {
+	return left.length() > right.length();
+}
+
+template <typename T, typename T2>
+T findOptimum(const T* array, size_t size,
+	T2 compare) {
+	T optimum = array[0];
+	for (size_t i{ 1 }; i < size; ++i) {
+		if (compare(array[i], optimum)) {
+			optimum = array[i];
+		}
+	}
+	return optimum;
+}
+
+template <typename T>
+class C_less {
+public:
+	bool operator()(const T& left, const T& right) {
+		return left < right;
+	}
+};
+
+class Nearer {
+private:
+	long goal;
+public:
+	Nearer(long value) :goal{ value } {}
+	bool operator()(long x, long y) {
+		return std::abs(x - goal) < std::abs(y - goal);
+	}
+};
+
+int main()
+{
+	long (*fun_ptr)(const long*, size_t) { findMaximum };
+	//auto fun_ptr = findMaximum;
+	long data[] = { 2,5,6,4,3,8,5,3 };
+
+	std::cout << "Value of max " <<
+		fun_ptr(data, std::size(data)) << std::endl;
+
+	fun_ptr = findMinimum;
+	std::cout << "Value of min " <<
+		fun_ptr(data, std::size(data)) << std::endl;
+
+	std::cout << "Minimum value " <<
+		findOptimum(data, std::size(data), less<long>)
+		<< std::endl;
+
+	std::cout << "Maximum value " <<
+		findOptimum(data, std::size(data), greater<long>)
+		<< std::endl;
+
+	std::string words[] = { "Fish", "Mammal", "Bird" };
+	std::cout << "The first word in alphabetical order "
+		<< findOptimum(words, std::size(words), less<std::string>)
+		<< std::endl;
+
+	std::cout << "The longest word: "
+		<< findOptimum(words, std::size(words), longer)
+		<< std::endl;
+
+	C_less<long> less_obj;
+	if (less_obj(3, 5)) {
+		std::cout << "3 is less than 5" << std::endl;
+	}
+	else {
+		std::cout << "WHAT!!" << std::endl;
+	}
+
+	std::cout << "Minimum value by C_less " <<
+		findOptimum(data, std::size(data), less_obj)
+		<< std::endl;
+
+	std::cout << "minim value " <<
+		findOptimum(words, std::size(words),
+			C_less<std::string>{})
+		<< std::endl;
+
+	std::cout << "maximum value " <<
+		findOptimum(data, std::size(data), std::greater<>{})
+		<< std::endl;
+
+	std::cout << "The value closest to 27 is " <<
+		findOptimum(data, std::size(data),
+			Nearer{ 27 }) << std::endl;
+
+	std::cout << "Minimum value by lambda " <<
+		findOptimum(data, std::size(data),
+		[](const long& x, const long& y) {return x < y; })
+		<< std::endl;
+}

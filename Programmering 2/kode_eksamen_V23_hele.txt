@@ -1,0 +1,231 @@
+// ConsoleApplication79.cpp : This file contains the 'main' function. Program execution begins and ends there.
+//
+
+#include <iostream>
+#include <ctime>
+#include <vector>
+#include <thread>
+//1a
+class Dato {
+private:
+    int dag, maaned, aar;
+public:
+    Dato() {
+        tm date;
+        time_t now = time(0);
+        localtime_s(&date, &now);
+
+        dag = date.tm_mday;
+        maaned = date.tm_mon + 1;
+        aar = date.tm_year + 1900;
+    }
+    friend std::ostream& operator<<(std::ostream& ost,
+        const Dato& d); //1c
+};
+
+//1b
+class Transaksjon {
+private:
+    float belop;
+    Dato dato;
+    std::string tekst;
+public:
+    Transaksjon(float b, std::string s) :
+        belop(b), tekst(s) {
+        dato = Dato();
+    }
+    friend std::ostream& operator<<(std::ostream& ost,
+        const Transaksjon& t); //1c
+};
+
+
+//1c
+std::ostream& operator<<(std::ostream& ost,
+    const Dato& d) {
+    return ost << d.dag << "/" << d.maaned << " "
+        << d.aar;
+}
+
+std::ostream& operator<<(std::ostream& ost,
+    const Transaksjon& t) {
+    return ost << t.dato << "\tbelop " << t.belop <<
+        "kr.\tmelding: " << t.tekst;
+}
+
+//1d
+class IkkeDekningException : public std::exception {};
+
+//1e
+class IkkeMuligMedNegativtBelopException :
+    public std::exception {};
+
+//1f
+class Konto {
+private:
+    unsigned long kontoNummer;
+    float saldo;
+    float rente;
+    float akkumulert_rente;
+    std::vector<std::shared_ptr<Transaksjon>>
+        transaksjonsliste;
+public:
+    Konto(unsigned long kn, float r) :
+        kontoNummer{ kn }, rente{ r }, saldo{ 0.0 },
+        akkumulert_rente{ 0.0 } {}
+    void utforTransaksjon(float b, std::string s);//1g
+    void inskudd(float b);//1h
+    virtual void uttak(float b); //1i
+    void gebyr(float b); //1j
+    float get_saldo(); //1l
+    void konto_utskrift(); //1m
+    void beregnRenter(); //1n
+};
+
+//1g
+void Konto::utforTransaksjon(float b, std::string s) {
+    if (saldo + b < 0.0) {
+        throw IkkeDekningException();
+    }
+    saldo += b;
+    transaksjonsliste.push_back(
+        std::make_shared<Transaksjon>(b, s));
+}
+
+//1h
+void Konto::inskudd(float b) {
+    if (b < 0.0) {
+        throw IkkeMuligMedNegativtBelopException();
+    }
+    utforTransaksjon(b, "Innskudd");
+}
+
+//1i
+void Konto::uttak(float b) {
+    if (b < 0.0) {
+        throw IkkeMuligMedNegativtBelopException();
+    }
+    utforTransaksjon(-b, "Uttak");
+}
+
+//1j
+void Konto::gebyr(float b) {
+    if (b < 0.0) {
+        throw IkkeMuligMedNegativtBelopException();
+    }
+    utforTransaksjon(-b, "gebyr");
+}
+
+float Konto::get_saldo()
+{
+    return saldo;
+}
+
+void Konto::konto_utskrift()
+{
+    std::cout << "kontonummer: " << kontoNummer << std::endl;
+    for (auto trans : transaksjonsliste) {
+        std::cout << *trans << std::endl;
+    }
+}
+
+//1n
+void Konto::beregnRenter()
+{
+    akkumulert_rente += (saldo + akkumulert_rente) *
+        ((rente / 365) / 100);
+    tm date;
+    time_t now = time(0);
+    localtime_s(&date, &now);
+    if (date.tm_mday == 1) {
+        utforTransaksjon(akkumulert_rente, "Renter");
+        akkumulert_rente = 0.0;
+    }
+}
+
+
+//1k
+class Brukskonto : public Konto {
+public:
+    Brukskonto(unsigned long knr) :
+        Konto(knr, 0.25) {}
+};
+
+//1l
+class SpareKonto : public Konto {
+private:
+    unsigned int antallGratisUttak;
+    unsigned int antallUttak;
+public:
+    SpareKonto(unsigned long knr, unsigned int antGratis = 5) :
+        Konto(knr, 1.6), antallGratisUttak{ antGratis },
+        antallUttak{ 0 } {}
+    void uttak(float b) override;
+};
+
+void SpareKonto::uttak(float b) {
+    if (b < 0) {
+        throw IkkeMuligMedNegativtBelopException();
+    }
+    if (antallUttak >= antallGratisUttak) {
+        float gebyr_belop = std::max(0.01 * b, 250.0);
+        if (b + gebyr_belop > get_saldo()) {
+            throw IkkeDekningException();
+        }
+        gebyr(gebyr_belop);
+    }
+    Konto::uttak(b);
+    ++antallUttak;
+}
+
+
+void renteTraad(std::vector<Konto*>& vec) {
+    tm date;
+    time_t now = time(0);
+    localtime_s(&date, &now);
+    int forrigeRenteBeregning = date.tm_mday;
+    while (true) {
+        now = time(0);
+        localtime_s(&date, &now);
+        if (date.tm_mday != forrigeRenteBeregning) {
+            for (Konto* k : vec) {
+                k->beregnRenter();
+            }
+            forrigeRenteBeregning = date.tm_mday;
+        }
+    }
+}
+
+int main()
+{
+    try {
+        Brukskonto b1(1234567890);
+        SpareKonto s1(9876543210);
+
+        std::vector<Konto*> vec;
+        vec.push_back(&b1);
+        vec.push_back(&s1);
+        std::thread t1(renteTraad, ref(vec));
+
+        b1.inskudd(100000);
+        s1.inskudd(100000);
+
+        for (size_t i{ 0 }; i < 7; ++i) {
+            b1.uttak((i + 2) * 1000);
+            s1.uttak((i + 2) * 1000);
+        }
+
+        b1.konto_utskrift();
+        s1.konto_utskrift();
+
+        t1.join();
+    }
+    catch (IkkeDekningException) {
+        std::cout << "Ikke dekning" << std::endl;
+    }
+    catch (IkkeMuligMedNegativtBelopException) {
+        std::cout << "Negativt belop" << std::endl;
+    }
+    catch (...) {
+        std::cout << "Noa annet gikk galt" << std::endl;
+    }
+}

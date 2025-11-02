@@ -1,0 +1,109 @@
+#include <iostream>
+#include <array>
+#include <vector>
+int main()
+{
+    
+    //const size_t size{ 4 };
+    int my_arr[] = {1,2,3,4,6,5,4};
+    //Finner størrelsen på arrayet ved å finne antall byte arrayet bruker
+    //og deler på antall byte det første elementet bruker
+    const size_t size{ sizeof(my_arr) / sizeof(my_arr[0]) };
+    for (size_t i{ 0 }; i < size; ++i) {
+        std::cout << my_arr[i] << std::endl;
+    }
+    std::cout << sizeof(my_arr)/sizeof(my_arr[0]) << std::endl;
+    //vi kan også bruke std::size til å finne antall elementer i et array
+    std::cout << std::size(my_arr) << std::endl;
+
+    int i{1}, value1{1}, value2{1}, value3{1};
+    std::cout << (value1 += ++i, value2 += ++i, value3 += ++i)
+        << std::endl;
+
+    const unsigned int limit{ 15 };
+    std::cout << "n\tsum\tfactorial" << std::endl;
+    //komma operatoren brukt i en for-løkke
+    for (unsigned long long n{ 1 }, sum{ 1 }, factorial{ 1 };
+        n <= limit; ++n, sum += n, factorial *= n) {
+        std::cout << n << "\t" << sum << "\t" << factorial
+            << std::endl;
+    }
+   
+    //do-while kjører en eller flere ganger
+    //en while-løkke kjører null eller flere ganger
+    int x{ -4 };
+    do{
+        std::cout << x-- << " ";
+    } while (x >= 0);
+    
+
+    char ch{ '1' };
+    std::cout << "Enter a letter, 0 to quit ";
+    while (ch != '0') {
+        std::cin >> ch;
+        if (!std::isalpha(ch)) {
+            std::cout << "Not a letter" << std::endl;
+            //continue hopper ut an denne iterasjonen av løkka og gjør testen i while setningen
+            //continue;
+            //break hopper ut av hele løkka
+            break;
+        }
+        std::cout << "You entered " << ch << std::endl;
+    }
+    
+    //
+    char text[100];
+    std::cout << "Skriv noe ";
+    //kan lese inn i en char array med getline
+    std::cin.getline(text, 100);
+    //vi kan skrive ut alt innhold i et char array ved å bruke navnet
+    std::cout << "Du skrev: " << text << std::endl;
+
+    
+    //for-løkker som ligner på de vio har i Python
+    int arr[]{ 1,2,3,4,5,6 };
+    for (auto x : arr) {
+        std::cout << x << std::endl;
+    }
+    for (auto x : { 7,8,9,0 }) {
+        std::cout << x << std::endl;
+    }
+    
+    //array fra stl har en del innebygde funksjoner
+    std::array<double, 100> arr1;
+    std::array<double, 10> arr2{ 1.0, 4.9, 3.7 };
+
+    std::cout << arr2[1] << std::endl;
+    std::cout << arr2.at(0) << std::endl;
+    arr1.at(7) = 4.908;
+
+    arr1.fill(4.5);
+    for (auto x : arr1) {
+        std::cout << x << std::endl;
+    }
+    
+    //en vector kan endre størrelse mens programmet kjører
+    std::vector<int> vec1;
+    std::vector<int> vec2(20);
+    std::vector<int> vec3{ 2,5,7,3,4 };
+    std::cout << vec3[2] << std::endl;
+
+    vec1.push_back(8);
+    vec1.push_back(2);
+    vec1.push_back(8);
+    
+    for (auto x : vec1) {
+        std::cout << x << std::endl;
+    }
+    std::erase(vec1, 8);
+    std::cout << std::endl;
+    for (auto x : vec1) {
+        std::cout << x << std::endl;
+    }
+    
+    //vec1.clear();
+    vec1.pop_back();
+    for (auto x : vec1) {
+        std::cout << x << std::endl;
+    }
+}

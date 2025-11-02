@@ -1,0 +1,63 @@
+//fra fila mymath.ixx
+
+export module mymath;
+
+export namespace math{
+	template <typename T> T square(const T& x);
+	const double lambda{ 1.4325353 };
+	enum class Oddity { Even, Odd };
+	Oddity getOddity(int x);
+}
+
+	template <typename T>
+	T math::square(const T& x) {
+		return x * x;
+	}	
+
+	bool isOdd(int x) { return x % 2 != 0; }
+
+	math::Oddity math::getOddity(int x) {
+		if (isOdd(x)) { return math::Oddity::Odd; }
+		return math::Oddity::Even;
+	}
+
+// fra main fila
+// PB1090_forelesning10_V24.cpp : This file contains the 'main' function. Program execution begins and ends there.
+//
+
+#include <iostream>
+import mymath;
+
+namespace math_space {
+    template <typename T>
+    T square(T x) { return x * x; }
+
+    const double my_constant{ 4.234234 };
+
+    namespace fancy_math {
+        auto pow4(auto x) { return square(square(x)); }
+    }
+}
+
+namespace math_space {
+    const int gamma{ 17 };
+}
+
+int main()
+{
+    std::cout << math::square(math::lambda) << std::endl;
+
+    int number{ 419 };
+    if (math::getOddity(number) == math::Oddity::Even) {
+        std::cout << number << " is even" << std::endl;
+    }
+    else {
+        std::cout << number << " is odd" << std::endl;
+    }
+
+    std::cout << math_space::fancy_math::pow4(number) << std::endl;
+    std::cout << math_space::my_constant << std::endl;
+
+}
+
+

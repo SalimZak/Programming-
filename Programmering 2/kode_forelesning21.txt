@@ -1,0 +1,88 @@
+#include <iostream>
+#include <list>
+#include <deque>
+#include <stack>
+#include <queue>
+#include <set>
+#include <map>
+
+
+int main()
+{
+    /*
+    std::deque<int> my_list;
+    my_list.push_front(1);
+    my_list.push_front(2);
+    my_list.push_back(3);
+
+    for (int element : my_list) {
+        std::cout << element << std::endl;
+    }
+    // 2 1 3
+    std::cout << my_list[1] << std::endl;
+    */
+    /*
+    std::stack<int> my_stack;
+    my_stack.push(1);
+    my_stack.push(2);
+    my_stack.push(3);
+
+    while (!my_stack.empty()) {
+        std::cout << my_stack.top() << std::endl;
+        my_stack.pop();
+    }
+
+    std::queue<int> my_queue;
+    my_queue.push(1);
+    my_queue.push(2);
+    my_queue.push(3);
+
+    while (!my_queue.empty())
+    {
+        std::cout << my_queue.front() << std::endl;
+        my_queue.pop();
+    }
+
+
+    std::set<int> my_set;
+    my_set.insert(1);
+    my_set.insert(4);
+    my_set.insert(1);
+    my_set.insert(6);
+    my_set.insert(2);
+    my_set.insert(3);
+
+    std::cout << "Number of ones " << my_set.count(1)
+        << std::endl;
+
+    for (int element : my_set) {
+        std::cout << element << std::endl;
+    }
+
+
+    std::map<std::string, unsigned long> phonebook;
+    phonebook["Ola Halvorsen"] = 89765435;
+    phonebook["Berit Hansen"] = 99922444;
+    phonebook["line linesen"] = 44444444;
+
+    std::cout << phonebook["line linesen"] << std::endl;
+
+    for (const auto& [name, number] : phonebook) {
+        std::cout << name << " has number "
+            << number << std::endl;
+    }
+    return 0;
+     */
+
+    std::vector<char> my_vec{ 'a', 'b', 'c', 'd', 'e' };
+    std::vector<char>::iterator my_iter{ my_vec.begin() };
+
+    std::cout << *my_iter << std::endl;
+    my_iter += 2;
+    std::cout << *my_iter << std::endl;
+
+    for (auto iter{ my_vec.begin() }; iter != my_vec.end();
+        ++iter) {
+        std::cout << *iter << std::endl;
+    }    
+}

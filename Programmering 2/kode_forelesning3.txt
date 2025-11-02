@@ -1,0 +1,40 @@
+#include <iostream>
+#include <format>
+#include <compare>
+int main()
+{
+    char first{};
+    char second{};
+
+    std::cout << "enter a character: ";
+    std::cin >> first;
+    std::cout << "enter a second character: ";
+    std::cin >> second;
+
+    //bruk av manipulatorer for cout
+    std::cout << std::boolalpha << "The value of " << first 
+        << '<' <<
+        second << " is " << (first < second) 
+        << " som er det samme som " <<std::noboolalpha
+        << (first < second) << std::endl;
+
+    //vi kan bruke tall før kolon i formatsetningen for å fortelle hvilken variabel som skal settes inn
+    std::cout << std::format("Verien av {0:} < {1:} er {2:} som er det samme som {2:b}", 
+        first, second, (first < second)) << std::endl;
+
+
+    //bruk av spaceship operatoren
+    std::strong_ordering ordering{ first <=> second };
+
+    std::cout << std::format("fist < second is {}\n",
+        ordering == std::strong_ordering::less);
+
+    std::cout << std::format("fist > second is {}\n",
+        ordering == std::strong_ordering::greater);
+
+    //tester short circuit evaluation
+    int x{ 0 };
+    if (x != 0 && (2 / x)) {
+        std::cout << "hei";
+    }
+}
